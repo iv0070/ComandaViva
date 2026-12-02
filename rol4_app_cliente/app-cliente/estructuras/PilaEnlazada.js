@@ -1,24 +1,35 @@
 import Nodo from './Nodo';
 
+//pila enlazada porque el ultimo que entra es el primero que sale
 export default class PilaEnlazada {
-constructor() { 
-this.tope = null; 
-this.tamanio = 0; 
-} 
+  #tope;
+  #tamano;
 
-//pone un valor nuevo en la cima de la pila 
-push(dato) {}
+  constructor() {
+    this.#tope = null;
+    this.#tamano = 0;
+  }
 
-//quita el elemento en la cima y lo retorna
-pop() {}
+  //pone un valor nuevo en la cima de la pila
+  push(dato) {}
 
-//devuelve el dato que está hasta arriba sin quitarlo de la pila
-peek() {}
+  //quita el elemento de la cima y lo retorna
+  pop() {}
 
-//comprueba si la pila esta vacia 
-estaVacia() {}
+  //devuelve el dato de arriba sin quitarlo de la pila solo consulta
+  peek() {}
 
-//vacia la pila eliminando cada nodo
-destruir() {}
- }
- 
+  //comprueba si la pila esta vacia
+  estaVacia() {}
+
+  //devuelve cuantos elementos tiene la pila
+  tamano() {
+    return this.#tamano;
+  }
+
+  //muestra los elementos de la pila
+  mostrar() {}
+
+  //vacia la pila eliminando cada nodo
+  destruir() {}
+}
