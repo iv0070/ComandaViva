@@ -4,17 +4,17 @@ export default class Nodo {
 
   constructor(valor) {
     // valor = { id, nombre, precio, estacion }
-    // id en formato "P-001", "P-002"... para que Rol 2 lo use al armar sus órdenes
+    
     this.#valor = valor;
     this.#siguiente = null;
   }
 
-  // Devuelve el platillo guardado en este nodo
+  // Devuelve el plato guardado en este nodo
   get valor() {
     return this.#valor;
   }
 
-  // Permite reemplazar el platillo guardado (ej. editar precio)
+  // Permite reemplazar el plato guardado (ej. editar precio)
   set valor(nuevoValor) {
     this.#valor = nuevoValor;
   }
