@@ -1,4 +1,4 @@
-#id_platillo|nombre|precio|estacion
+#id_plato|nombre|precio|estacion
 P-001|Baleada sencilla|35|plancha
 P-002|Baleada especial|55|plancha
 P-003|Pollo a la plancha|85|plancha
