@@ -1,5 +1,3 @@
-//cola con nodos
-
 #ifndef COLA_ENLAZADA_H
 #define COLA_ENLAZADA_H
 
@@ -7,7 +5,7 @@
 
 class ColaEnlazada {
 private:
-    //Nodo: una cajita con un dato y una flecha al siguiente
+    //nodo: una cajita con un dato y una flecha al siguiente
     struct Nodo {
         Comanda dato;
         Nodo* siguiente;
