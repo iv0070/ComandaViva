@@ -1,4 +1,5 @@
 #pragma once
+#include <iostream>
 #include <string>
 #include <stdexcept>
 
@@ -17,23 +18,22 @@ public:
     }
     // Destructor: libera el arreglo con delete[]
     ~PilaEstatica() { delete[] datos; }
-    // Evita copias accidentales que liberarian el arreglo dos veces
     PilaEstatica(const PilaEstatica&) = delete;
     PilaEstatica& operator=(const PilaEstatica&) = delete;
 
     // push: agrega al tope; lanza error si la pila esta llena
-    void push(const std::string& /*elemento*/) {
+    void push(const std::string& elemento) {
         if (estaLlena()) throw std::runtime_error("Pila llena: no se puede agregar");
-        // TODO avance 2
+        datos[++tope] = elemento;
     }
     // pop: saca y devuelve el tope; lanza error si esta vacia
     std::string pop() {
         if (estaVacia()) throw std::runtime_error("Pila vacia: no hay nada que sacar");
-        return "";  // TODO avance 2
+        return datos[tope--];
     }
     // peek: devuelve el tope sin sacarlo; valor vacio si no hay elementos
-    std::string peek() const { return ""; }
-    // estaVacia: true si no hay bandejas limpias
+    std::string peek() const { return estaVacia() ? "" : datos[tope]; }
+    // estaVacia: true si no hay elementos
     bool estaVacia() const { return tope == -1; }
     // estaLlena: true si se alcanzo la capacidad
     bool estaLlena() const { return tope == cap - 1; }
@@ -42,5 +42,9 @@ public:
     // capacidad: maximo de elementos que cabe
     int capacidad() const { return cap; }
     // mostrar: imprime la pila del tope al fondo
-    void mostrar() const {}
+    void mostrar() const {
+        std::cout << "[PilaEstatica] tope -> fondo (" << tamano() << "/" << cap << ")\n";
+        if (estaVacia()) { std::cout << "  (vacia)\n"; return; }
+        for (int i = tope; i >= 0; i--) std::cout << "  " << datos[i] << "\n";
+    }
 };
