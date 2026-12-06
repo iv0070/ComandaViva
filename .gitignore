@@ -158,4 +158,4 @@ vite.config.ts.timestamp-*
 
 *.exe
 *.o
-.vscode/
+.vscode/datos/ordenes.txt
