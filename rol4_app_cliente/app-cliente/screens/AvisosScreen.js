@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, Button } from 'react-native';
 import BotonAtras from '../components/BotonAtras';
 
-//estos son los 3 avisos que pide el contrato en el orden en que llegan
+//estos son los 3 avisos que pide el contrato y en el orden en que llegan
 const AVISOS = [
   'Recibido: la caja registro el pedido',
   'En preparacion: la cocina empezo a prepararlo',
@@ -10,7 +10,7 @@ const AVISOS = [
 ];
 
 //bandeja de avisos
-//usa la ColaEnlazada que viene de App.js (por eso se llama avisos)
+//usa la colaenlazada que viene de App.js (por eso se llama avisos)
 export default function AvisosScreen({ atras, avisos, refrescar }) {
   // aqui guardo el ultimo aviso que se leyo para mostrarlo
   const [leido, setLeido] = useState('Todavia no has leido ningun aviso');
@@ -22,11 +22,15 @@ export default function AvisosScreen({ atras, avisos, refrescar }) {
     refrescar();
   };
 
-  //saca el aviso que lleva mas tiempo esperando con dequeue
+  // 
+  //saca el aviso que lleva mas tiempo esperando
   const leerSiguiente = () => {
-    const aviso = avisos.dequeue();
-    //si dequeue devuelve null es porque ya no hay avisos
-    setLeido(aviso === null ? 'No hay avisos pendientes' : aviso);
+    //dequeue lanza error si la cola esta vacia, asi que reviso antes de sacar
+    if (avisos.estaVacia()) {
+      setLeido('No hay avisos pendientes');
+      return;
+    }
+    setLeido(avisos.dequeue());
     refrescar();
   };
 

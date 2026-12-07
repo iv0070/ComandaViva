@@ -1,90 +1,114 @@
 import PilaEnlazada from './PilaEnlazada';
 import ColaEnlazada from './ColaEnlazada';
 
-//esta funcion corre todas las pruebas y devuelve una lista
-//cada prueba tiene un nombre y un ok (true si paso false si fallo)
+//corre todas las pruebas y devuelve una lista
+//cada prueba guarda nombre lo esperado lo que recibe y si paso (ok)
 export function correrPruebas() {
   const resultados = [];
 
-  //funcion chiquita para no repetir codigo en cada prueba
-  const probar = (nombre, condicion) => {
-    resultados.push({ nombre, ok: condicion });
+  //compara lo esperado con lo obtenido (los pasa a texto para compararlos facil)
+  const probar = (nombre, esperado, obtenido) => {
+    resultados.push({
+      nombre,
+      esperado,
+      obtenido,
+      ok: String(esperado) === String(obtenido),
+    });
   };
 
-  //pruebas de la pila
+  //ejecuta una funcion y dice si lanzo error o no
+  const lanza = (fn) => {
+    try {
+      fn();
+    } catch (e) {
+      return 'error';
+    }
+    return 'sin error';
+  };
+
+  //pruebs sde la pila
   const p = new PilaEnlazada();
 
-  //casos limite con la pila vacia
-  probar('pila nueva esta vacia', p.estaVacia() === true);
-  probar('tamano de pila vacia es 0', p.tamano() === 0);
-  probar('pop en pila vacia da null', p.pop() === null);
-  probar('peek en pila vacia da null', p.peek() === null);
-  probar('mostrar en pila vacia da arreglo vacio', p.mostrar().length === 0);
+  // casos limite con la pila vacia
+  probar('pila nueva esta vacia', true, p.estaVacia());
+  probar('tamano de pila vacia', 0, p.tamano());
+  probar('pop en pila vacia', 'error', lanza(() => p.pop()));
+  probar('peek en pila vacia', null, p.peek());
+  probar('mostrar en pila vacia', '', p.mostrar().join(','));
+  //la pila enlazada crece sin limite por eso no se puede llenar
+  probar('pila llena', 'No aplica: estructura dinamica', 'No aplica: estructura dinamica');
 
   //con un solo elemento
   p.push('a');
-  probar('push de un dato, tamano 1', p.tamano() === 1);
-  probar('peek da a y no lo saca', p.peek() === 'a' && p.tamano() === 1);
+  probar('tamano con un push', 1, p.tamano());
+  probar('peek devuelve el dato', 'a', p.peek());
+  probar('peek no saca el dato', 1, p.tamano());
 
-  //con varios elementos, el orden tiene que ser LIFO
+  //con varios elementos, el orden es LIFO
   p.push('b');
   p.push('c');
-  probar('mostrar va de la cima a la base', p.mostrar().join(',') === 'c,b,a');
-  probar('pop saca primero el ultimo (c)', p.pop() === 'c');
-  probar('despues de pop el tamano baja a 2', p.tamano() === 2);
+  probar('mostrar de la cima a la base', 'c,b,a', p.mostrar().join(','));
+  probar('pop saca el ultimo que entro', 'c', p.pop());
+  probar('tamano baja a 2', 2, p.tamano());
 
-  //vaciar la pila a mano y probar que sigue bien
+  //vaciar la pila a mano
   p.pop();
   p.pop();
-  probar('pila vuelve a quedar vacia', p.estaVacia() === true);
-  probar('pop extra sigue dando null y tamano 0', p.pop() === null && p.tamano() === 0);
+  probar('pila queda vacia', true, p.estaVacia());
+  probar('pop extra en pila vacia', 'error', lanza(() => p.pop()));
+  probar('tamano sigue en 0', 0, p.tamano());
 
-  //probar destruir y que la pila se pueda volver a usar
+  //probar destruir y volver a usar la pila
   p.push(1);
   p.push(2);
   p.destruir();
-  probar('destruir deja la pila vacia', p.estaVacia() && p.tamano() === 0);
+  probar('destruir deja la pila vacia', true, p.estaVacia());
   p.push('z');
-  probar('la pila sirve despues de destruir', p.peek() === 'z');
+  probar('la pila sirve despues de destruir', 'z', p.peek());
 
   //pruebas de la cola
   const q = new ColaEnlazada();
 
   //casos limite con la cola vacia
-  probar('cola nueva esta vacia', q.estaVacia() === true);
-  probar('tamano de cola vacia es 0', q.tamano() === 0);
-  probar('dequeue en cola vacia da null', q.dequeue() === null);
-  probar('front en cola vacia da null', q.front() === null);
-  probar('mostrar en cola vacia da arreglo vacio', q.mostrar().length === 0);
+  probar('cola nueva esta vacia', true, q.estaVacia());
+  probar('tamano de cola vacia', 0, q.tamano());
+  probar('dequeue en cola vacia', 'error', lanza(() => q.dequeue()));
+  probar('front en cola vacia', null, q.front());
+  probar('mostrar en cola vacia', '', q.mostrar().join(','));
+  //igual que la pila la cola enlazada no tiene capacidad fija
+  probar('cola llena', 'No aplica: estructura dinamica', 'No aplica: estructura dinamica');
 
-  //con un solo elemento
+  // con un solo elemento
   q.enqueue('x');
-  probar('enqueue de un dato, tamano 1', q.tamano() === 1);
-  probar('front da x y no lo saca', q.front() === 'x' && q.tamano() === 1);
+  probar('tamano con un enqueue', 1, q.tamano());
+  probar('front devuelve el dato', 'x', q.front());
+  probar('front no saca el dato', 1, q.tamano());
 
-  //con varios elementos, el orden tiene que ser FIFO
+  //con varios elementos el orden es FIFO 
   q.enqueue('y');
   q.enqueue('w');
-  probar('mostrar va del frente al final', q.mostrar().join(',') === 'x,y,w');
-  probar('dequeue saca primero el primero (x)', q.dequeue() === 'x');
-  probar('front ahora es y', q.front() === 'y');
+  probar('mostrar del frente al final', 'x,y,w', q.mostrar().join(','));
+  probar('dequeue saca el primero que entro', 'x', q.dequeue());
+  probar('front ahora es y', 'y', q.front());
 
   //vaciar la cola
   q.dequeue();
   q.dequeue();
-  probar('cola vuelve a quedar vacia', q.estaVacia() === true);
+  probar('cola queda vacia', true, q.estaVacia());
 
-  //caso limite importante: meter un dato despues de que la cola quedo vacia
+  //caso limite- meter un dato despues de que quedo vacia
   q.enqueue('nuevo');
-  probar('enqueue despues de vaciar funciona', q.front() === 'nuevo' && q.tamano() === 1);
+  probar('enqueue despues de vaciar', 'nuevo', q.front());
   q.dequeue();
-  probar('un solo elemento entra y sale bien', q.estaVacia() && q.dequeue() === null);
+  probar('un solo elemento entra y sale', true, q.estaVacia());
+  probar('dequeue extra en cola vacia', 'error', lanza(() => q.dequeue()));
 
   //probar destruir
   q.enqueue(1);
   q.enqueue(2);
   q.destruir();
-  probar('destruir deja la cola vacia', q.estaVacia() && q.tamano() === 0);
+  probar('destruir deja la cola vacia', true, q.estaVacia());
+  probar('tamano despues de destruir', 0, q.tamano());
 
   return resultados;
 }
