@@ -50,7 +50,7 @@ int dividir(const string& linea, char sep, string partes[], int max) {
 
 // Carga datos/ejemplo/menu.txt (id_plato|nombre|precio|estacion)
 void cargarMenu() {
-    ifstream probe("datos/ejemplo/ordenes.txt");
+    ifstream probe("datos/ejemplo/menu.txt");
     prefijo = probe ? "" : "../";
     ifstream f(prefijo + "datos/ejemplo/menu.txt");
     string linea;
