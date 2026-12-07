@@ -9,54 +9,66 @@ using namespace std;
 int pasadas = 0;
 int fallidas = 0;
 
-void verificar(bool condicion, const string& nombre) {
-    if (condicion) { pasadas++; cout << "  [OK]    " << nombre << "\n"; }
-    else           { fallidas++; cout << "  [FALLO] " << nombre << "\n"; }
+// compara esperado con obtenido y los muestra lado a lado
+void verificar(const string& nombre, const string& esperado, const string& obtenido) {
+    bool ok = (esperado == obtenido);
+    if (ok) pasadas++; else fallidas++;
+    cout << (ok ? "  [OK]    " : "  [FALLO] ") << nombre
+         << " | esperado: " << esperado << " | obtenido: " << obtenido << "\n";
 }
 
+// convierte un bool a texto para poder compararlo
+string aTexto(bool b) { return b ? "true" : "false"; }
+
+// ejecuta una accion y devuelve "error" si lanza excepcion, o "sin error"
 template <typename F>
-bool lanzaError(F accion) {
-    try { accion(); } catch (const runtime_error&) { return true; }
-    return false;
+string resultado(F accion) {
+    try { accion(); } catch (const runtime_error&) { return "error"; }
+    return "sin error";
 }
 
 void pruebasEstatica() {
     cout << "--- PilaEstatica ---\n";
     {
         PilaEstatica p(3);
-        verificar(p.estaVacia(), "recien creada esta vacia");
-        verificar(p.tamano() == 0, "tamano 0 al inicio");
-        verificar(p.capacidad() == 3, "capacidad configurable (3)");
-        verificar(p.peek() == "", "peek vacia devuelve valor vacio");
-        verificar(lanzaError([&] { p.pop(); }), "pop vacia lanza error");
+        verificar("recien creada esta vacia", "true", aTexto(p.estaVacia()));
+        verificar("tamano al inicio", "0", to_string(p.tamano()));
+        verificar("capacidad configurable", "3", to_string(p.capacidad()));
+        verificar("peek vacia devuelve vacio", "", p.peek());
+        verificar("pop vacia", "error", resultado([&] { p.pop(); }));
         p.mostrar();
     }
     {
         PilaEstatica p(3);
         p.push("A"); p.push("B"); p.push("C");
-        verificar(p.estaLlena(), "estaLlena con 3 de 3");
-        verificar(lanzaError([&] { p.push("D"); }), "push con pila llena lanza error");
-        verificar(p.tamano() == 3, "el push fallido no cambia el tamano");
-        verificar(p.peek() == "C", "peek devuelve el tope sin sacarlo");
-        verificar(p.tamano() == 3, "peek no modifica el tamano");
-        verificar(p.pop() == "C" && p.pop() == "B" && p.pop() == "A", "orden LIFO: C, B, A");
-        verificar(p.estaVacia(), "vacia despues de sacar todo");
-        verificar(lanzaError([&] { p.pop(); }), "pop despues de vaciar lanza error");
+        verificar("estaLlena con 3 de 3", "true", aTexto(p.estaLlena()));
+        verificar("push con pila llena", "error", resultado([&] { p.push("D"); }));
+        verificar("tamano tras push fallido", "3", to_string(p.tamano()));
+        verificar("peek devuelve el tope", "C", p.peek());
+        verificar("tamano tras peek", "3", to_string(p.tamano()));
+        verificar("primer pop", "C", p.pop());
+        verificar("segundo pop", "B", p.pop());
+        verificar("tercer pop", "A", p.pop());
+        verificar("vacia despues de sacar todo", "true", aTexto(p.estaVacia()));
+        verificar("pop despues de vaciar", "error", resultado([&] { p.pop(); }));
         p.push("X");
-        verificar(p.peek() == "X" && p.tamano() == 1, "se reutiliza despues de vaciarse");
+        verificar("peek tras reutilizar", "X", p.peek());
+        verificar("tamano tras reutilizar", "1", to_string(p.tamano()));
     }
     {
         PilaEstatica p(1);
         p.push("unica");
-        verificar(p.estaLlena() && !p.estaVacia(), "capacidad 1: llena y no vacia");
-        verificar(lanzaError([&] { p.push("otra"); }), "capacidad 1: segundo push lanza error");
+        verificar("capacidad 1: estaLlena", "true", aTexto(p.estaLlena()));
+        verificar("capacidad 1: estaVacia", "false", aTexto(p.estaVacia()));
+        verificar("capacidad 1: segundo push", "error", resultado([&] { p.push("otra"); }));
     }
-    verificar(lanzaError([] { PilaEstatica p(0); }), "capacidad 0 lanza error");
-    verificar(lanzaError([] { PilaEstatica p(-5); }), "capacidad negativa lanza error");
+    verificar("capacidad 0", "error", resultado([] { PilaEstatica p(0); }));
+    verificar("capacidad negativa", "error", resultado([] { PilaEstatica p(-5); }));
     {
         PilaEstatica grande(100000);
         for (int i = 0; i < 100000; i++) grande.push("x");
-        verificar(grande.estaLlena() && grande.tamano() == 100000, "100000 elementos");
+        verificar("100000: estaLlena", "true", aTexto(grande.estaLlena()));
+        verificar("100000: tamano", "100000", to_string(grande.tamano()));
     }
 }
 
@@ -64,39 +76,43 @@ void pruebasEnlazada() {
     cout << "--- PilaEnlazada ---\n";
     {
         PilaEnlazada p;
-        verificar(p.estaVacia(), "recien creada esta vacia");
-        verificar(p.tamano() == 0, "tamano 0 al inicio");
-        verificar(p.peek() == "", "peek vacia devuelve valor vacio");
-        verificar(lanzaError([&] { p.pop(); }), "pop vacia lanza error");
+        verificar("recien creada esta vacia", "true", aTexto(p.estaVacia()));
+        verificar("tamano al inicio", "0", to_string(p.tamano()));
+        verificar("peek vacia devuelve vacio", "", p.peek());
+        verificar("pop vacia", "error", resultado([&] { p.pop(); }));
         p.mostrar();
     }
     {
         PilaEnlazada p;
         p.push("R-1"); p.push("R-2"); p.push("R-3");
-        verificar(p.tamano() == 3, "tamano 3 despues de 3 push");
-        verificar(p.peek() == "R-3" && p.tamano() == 3, "peek no saca");
+        verificar("tamano tras 3 push", "3", to_string(p.tamano()));
+        verificar("peek devuelve el tope", "R-3", p.peek());
+        verificar("tamano tras peek", "3", to_string(p.tamano()));
         p.mostrar();
-        verificar(p.pop() == "R-3" && p.pop() == "R-2" && p.pop() == "R-1", "orden LIFO");
-        verificar(p.estaVacia(), "vacia despues de sacar todo");
-        verificar(lanzaError([&] { p.pop(); }), "pop despues de vaciar lanza error");
+        verificar("primer pop", "R-3", p.pop());
+        verificar("segundo pop", "R-2", p.pop());
+        verificar("tercer pop", "R-1", p.pop());
+        verificar("vacia despues de sacar todo", "true", aTexto(p.estaVacia()));
+        verificar("pop despues de vaciar", "error", resultado([&] { p.pop(); }));
         p.push("nuevo");
-        verificar(p.peek() == "nuevo" && p.tamano() == 1, "se reutiliza despues de vaciarse");
+        verificar("peek tras reutilizar", "nuevo", p.peek());
+        verificar("tamano tras reutilizar", "1", to_string(p.tamano()));
     }
     {
         PilaEnlazada p;
         for (int i = 0; i < 100000; i++) p.push("x");
-        verificar(p.tamano() == 100000, "100000 nodos");
+        verificar("100000 nodos: tamano", "100000", to_string(p.tamano()));
         int sacados = 0;
         while (!p.estaVacia()) { p.pop(); sacados++; }
-        verificar(sacados == 100000 && p.estaVacia(), "se sacan los 100000 nodos");
+        verificar("100000 nodos: sacados", "100000", to_string(sacados));
+        verificar("100000 nodos: vacia al final", "true", aTexto(p.estaVacia()));
     }
     {
-        // El destructor debe liberar los nodos que quedan (sin errores al salir del bloque)
+        // Al salir del bloque, el destructor libera los nodos que quedan
         PilaEnlazada p;
         for (int i = 0; i < 1000; i++) p.push("pendiente");
-        verificar(p.tamano() == 1000, "pila con nodos pendientes antes del destructor");
+        verificar("nodos pendientes antes del destructor", "1000", to_string(p.tamano()));
     }
-    verificar(true, "destructor ejecutado sin fallar");
 }
 
 int main() {
