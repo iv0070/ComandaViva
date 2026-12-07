@@ -1,25 +1,27 @@
-//nodo de la lista enlazada
-//los atributos son privados (#) y se usan con get y set
+//el nodo es como una cajita que guarda un dato
+//y tiene una flecha que apunta al nodo que sigue
+//los atributos llevan# para que sean privados (nadie los toca de afuera)
 export default class Nodo {
   #dato;
   #siguiente;
 
+  //al crear el nodo le pasamos el dato y todavia no apunta a nadie
   constructor(dato) {
     this.#dato = dato;
     this.#siguiente = null;
   }
 
-  //devuelve el dato que guarda el nodo
+  //sirve para leer el dato del nodo
   get dato() {
     return this.#dato;
   }
 
-  //devuelve el nodo que sigue
+  //sirve para saber cual es el nodo que sigue
   get siguiente() {
     return this.#siguiente;
   }
 
-  //cambia el nodo que sigue
+  //sirve para cambiar el nodo al que apunta
   set siguiente(nodo) {
     this.#siguiente = nodo;
   }
