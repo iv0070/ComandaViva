@@ -125,6 +125,6 @@ export default class ListaEnlazada {
   }
 
   obtenerTraza() {
-    return this.#traza;
+  return [...this.#traza]; 
   }
 }

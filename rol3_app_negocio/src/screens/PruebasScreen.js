@@ -34,6 +34,20 @@ function ejecutarPruebas() {
     obtenido: conDatos.insertarDespuesDe('Nada', { id: 'P-999', nombre: 'Fantasma', precio: 0, estacion: 'plancha' }),
   });
 
+  // --- Caso: varios elementos, cabeza y cola ---
+  const nombres = (arr) => JSON.stringify(arr.map((p) => p.nombre));
+  const plato = (n) => ({ id: n, nombre: n, precio: 10, estacion: 'plancha' });
+  const varios = new ListaEnlazada();
+  ['A', 'B', 'C'].forEach((n) => varios.agregarAlFinal(plato(n)));
+  resultados.push({ descripcion: 'Tres elementos → contarRecursivo()', esperado: 3, obtenido: varios.contarRecursivo() });
+  resultados.push({ descripcion: 'Tres elementos → sumaRecursivaPrecios()', esperado: 30, obtenido: varios.sumaRecursivaPrecios() });
+  resultados.push({ descripcion: 'Tres elementos → mostrarAlReves()', esperado: '["C","B","A"]', obtenido: nombres(varios.mostrarAlReves()) });
+  varios.eliminar('A'); // elimina la cabeza
+  resultados.push({ descripcion: 'Eliminar la cabeza → mostrar()', esperado: '["B","C"]', obtenido: nombres(varios.mostrar()) });
+  varios.eliminar('C'); // elimina la cola
+  varios.agregarAlFinal(plato('D')); // si la cola quedó mal, aquí se rompe
+  resultados.push({ descripcion: 'Eliminar la cola y agregar al final → mostrar()', esperado: '["B","D"]', obtenido: nombres(varios.mostrar()) });
+
   // --- Caso: "llena" (no aplica a una lista enlazada dinámica) ---
   resultados.push({
     descripcion: 'Lista "llena"',

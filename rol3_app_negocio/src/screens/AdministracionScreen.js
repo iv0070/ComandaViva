@@ -57,7 +57,7 @@ export default function AdministracionScreen({ navigation }) {
         <>
           <Text style={styles.subtitulo}>Nodos de la lista (menú)</Text>
           <ScrollView horizontal>
-            {platillos.map((p, i) => (
+            {platillos.map((p) => (
               <View key={p.id} style={styles.filaConFlecha}>
                 <View style={styles.nodo}>
                   <Text style={styles.nodoTexto}>{p.nombre}</Text>
