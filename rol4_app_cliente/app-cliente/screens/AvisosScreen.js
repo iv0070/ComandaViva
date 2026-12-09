@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { View, Text, Button } from 'react-native';
+import { View, Text } from 'react-native';
 import BotonAtras from '../components/BotonAtras';
+import BotonApp from '../components/BotonApp';
+import { colores, fuentes } from '../estilos/tema';
 
 //estos son los 3 avisos que pide el contrato y en el orden en que llegan
 const AVISOS = [
@@ -22,7 +24,6 @@ export default function AvisosScreen({ atras, avisos, refrescar }) {
     refrescar();
   };
 
-  // 
   //saca el aviso que lleva mas tiempo esperando
   const leerSiguiente = () => {
     //dequeue lanza error si la cola esta vacia, asi que reviso antes de sacar
@@ -35,20 +36,53 @@ export default function AvisosScreen({ atras, avisos, refrescar }) {
   };
 
   return (
-    <View style={{ gap: 10 }}>
+    <View>
       <BotonAtras atras={atras} />
-      <Text style={{ fontSize: 22 }}>Bandeja de avisos</Text>
+
+      <Text style={{ fontFamily: fuentes.cursiva, fontSize: 32, color: colores.durazno, marginBottom: 4 }}>
+        Bandeja de avisos
+      </Text>
+
       {/*tamano() dice cuantos avisos hay esperando */}
-      <Text>Avisos pendientes: {avisos.tamano()}</Text>
-      {/*mostrar() devuelve un arreglo y con map dibujo cada aviso */}
+      <Text style={{ fontFamily: fuentes.elegante, fontSize: 16, color: colores.crema, marginBottom: 14 }}>
+        Avisos pendientes: {avisos.tamano()}
+      </Text>
+
+      {/*mostrar() devuelve un arreglo y con map dibujo cada aviso como tarjeta */}
       {avisos.mostrar().map((aviso, i) => (
-        <Text key={i}>
-          {i + 1}. {aviso}
-        </Text>
+        <View
+          key={i}
+          style={{
+            backgroundColor: colores.crema,
+            borderRadius: 20,
+            padding: 14,
+            marginBottom: 10,
+          }}
+        >
+          <Text style={{ fontFamily: fuentes.moderna, fontSize: 15, color: colores.chocolate }}>
+            {i + 1}. {aviso}
+          </Text>
+        </View>
       ))}
-      <Button title="Simular pedido (llegan 3 avisos)" onPress={simularPedido} />
-      <Button title="Leer siguiente aviso" onPress={leerSiguiente} />
-      <Text style={{ marginTop: 10 }}>Ultimo leido: {leido}</Text>
+
+      <View style={{ marginTop: 6 }}>
+        <BotonApp texto="Simular pedido (llegan 3 avisos)" onPress={simularPedido} />
+        <BotonApp texto="Leer siguiente aviso" onPress={leerSiguiente} tipo="secundario" />
+      </View>
+
+      {/*caja donde se ve el ultimo aviso leido */}
+      <View
+        style={{
+          backgroundColor: colores.terracota,
+          borderRadius: 20,
+          padding: 14,
+          marginTop: 4,
+        }}
+      >
+        <Text style={{ fontFamily: fuentes.sencilla, fontSize: 14, color: colores.crema }}>
+          Ultimo leido: {leido}
+        </Text>
+      </View>
     </View>
   );
 }

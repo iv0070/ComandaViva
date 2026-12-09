@@ -1,15 +1,21 @@
 import { Pressable, Text } from 'react-native';
+import { colores, fuentes } from '../estilos/tema';
 
-//este es mi boton de atras propio (no uso el de react navigation)
-//recibe la funcion atras que viene desde App.js
+//boton atras propio llama a la funcion atras que viene de App.js
 export default function BotonAtras({ atras }) {
   return (
-    //pressable es un boton que se puede tocar
     <Pressable
       onPress={atras}
-      style={{ padding: 10, backgroundColor: '#ddd', alignSelf: 'flex-start', marginBottom: 15 }}
+      style={{
+        backgroundColor: colores.durazno,
+        paddingVertical: 8,
+        paddingHorizontal: 18,
+        borderRadius: 20,
+        alignSelf: 'flex-start',
+        marginBottom: 15,
+      }}
     >
-      <Text>{'< Atras'}</Text>
+      <Text style={{ color: colores.chocolate, fontFamily: fuentes.sencillaNegrita }}>{'‹ Atrás'}</Text>
     </Pressable>
   );
 }

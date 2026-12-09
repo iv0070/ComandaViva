@@ -1,14 +1,105 @@
-import { View, Text, Button } from 'react-native';
+import { useState } from 'react';
+import { View, Text, Pressable } from 'react-native';
+import { colores, fuentes } from '../estilos/tema';
 import BotonAtras from '../components/BotonAtras';
+import ImagenPlato from '../components/imagenesPlatos';
 
-//pantalla de detalle aqui despues va a ir la info de un plato
-//tiene el boton atras y un boton para ir a mi pedido
-export default function DetalleScreen({ atras, irA }) {
+//pantalla de detalle:muestra los datos del plato que se toco en el menu
+//tiene el boton atras:un boton para agregar al pedido y otro para ir a mi pedido
+export default function DetalleScreen({ atras, irA, platoElegido, agregarAlPedido }) {
+  //sirve para mostrar el aviso de que ya se agrego
+  const [agregado, setAgregado] = useState(false);
+
+  //si por alguna razon no hay plato aviso en vez de que se caiga la app
+  if (platoElegido === null) {
+    return (
+      <View>
+        <BotonAtras atras={atras} />
+        <Text style={{ color: colores.crema, fontFamily: fuentes.sencilla, fontSize: 18 }}>
+          No hay ningún plato elegido
+        </Text>
+      </View>
+    );
+  }
+
+  const agregar = () => {
+    agregarAlPedido(platoElegido);
+    setAgregado(true);
+  };
+
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ flex: 1 }}>
       <BotonAtras atras={atras} />
-      <Text style={{ fontSize: 22 }}>Detalle</Text>
-      <Button title="Ir a Mi pedido" onPress={() => irA('MiPedido')} />
+
+      {/* parte de arriba, aqui va la foto grande del plato */}
+      <View style={{ alignItems: 'center', marginBottom: -50, zIndex: 1 }}>
+        <View
+          style={{
+            backgroundColor: colores.terracota,
+            borderRadius: 100,
+            padding: 12,
+          }}
+        >
+          <ImagenPlato plato={platoElegido} tamano={170} />
+        </View>
+      </View>
+
+      {/* hoja crema con los datos del plato */}
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colores.crema,
+          borderTopLeftRadius: 40,
+          borderTopRightRadius: 40,
+          paddingTop: 70,
+          paddingHorizontal: 24,
+          marginHorizontal: -20,
+        }}
+      >
+        <Text style={{ fontFamily: fuentes.moderna, fontSize: 26, color: colores.chocolate, textAlign: 'center' }}>
+          {platoElegido.nombre}
+        </Text>
+        <Text style={{ fontFamily: fuentes.elegante, fontSize: 18, color: colores.terracota, textAlign: 'center' }}>
+          Se prepara en {platoElegido.estacion}
+        </Text>
+        <Text
+          style={{
+            fontFamily: fuentes.cursiva,
+            fontSize: 38,
+            color: colores.vino,
+            textAlign: 'center',
+            marginVertical: 14,
+          }}
+        >
+          L {platoElegido.precio}
+        </Text>
+
+        <Pressable
+          onPress={agregar}
+          style={{ backgroundColor: colores.vino, borderRadius: 30, padding: 16, alignItems: 'center' }}
+        >
+          <Text style={{ color: colores.crema, fontFamily: fuentes.moderna, fontSize: 16 }}>Agregar al pedido</Text>
+        </Pressable>
+
+        {agregado && (
+          <Text style={{ fontFamily: fuentes.sencilla, color: colores.terracota, textAlign: 'center', marginTop: 8 }}>
+            ¡Plato agregado a tu pedido!
+          </Text>
+        )}
+
+        <Pressable
+          onPress={() => irA('MiPedido')}
+          style={{
+            backgroundColor: colores.durazno,
+            borderRadius: 30,
+            padding: 16,
+            alignItems: 'center',
+            marginTop: 12,
+          }}
+        >
+          <Text style={{ color: colores.chocolate, fontFamily: fuentes.moderna, fontSize: 16 }}>Ir a Mi pedido</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
