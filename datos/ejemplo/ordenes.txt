@@ -1,0 +1,9 @@
+# id_orden|cliente|id_plato|cantidad|estacion
+O-001|Ana|P-001|2|plancha
+O-001|Ana|P-003|1|bebidas
+O-002|Beto|P-002|1|freidora
+O-003|Carla|P-001|1|plancha
+O-003|Carla|P-003|2|bebidas
+O-004|Diego|P-002|3|freidora
+O-005|Elena|P-001|1|plancha
+O-005|Elena|P-003|1|bebidas
