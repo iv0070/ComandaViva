@@ -156,6 +156,10 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
+#C++ (Roles 1 y 2)
+*.exe
+*.o
+*.out
 *.exe
 *.o
 .vscode/
