@@ -3,134 +3,135 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include <stdexcept>
+#include <ctime>
 #include "ColaEnlazada.h"
 
-//agrupa las tres colas de la cocina, una por estacion
-struct Cocina {
-    ColaEnlazada plancha;
-    ColaEnlazada freidora;
-    ColaEnlazada bebidas;
+//una orden y cuantas de sus comandas faltan por salir
+struct Orden { std::string id, cliente; int pendientes; };
 
-    //devuelve la cola de la estacion pedida, o nullptr si no existe
-    ColaEnlazada* buscar(const std::string& estacion) {
-        if (estacion == "plancha") return &plancha;
-        if (estacion == "freidora") return &freidora;
-        if (estacion == "bebidas") return &bebidas;
-        return nullptr;
-    }
+//una estacion de la cocina con su cola y sus datos para el promedio
+struct Estacion {
+    std::string nombre;
+    ColaEnlazada cola;
+    int atendidas = 0;       //comandas que ya salieron
+    long long segundos = 0;  //suma de lo que esperaron
 };
 
-//separa una linea en partes usando un caracter como separador
-std::vector<std::string> separar(const std::string& linea, char sep) {
-    std::vector<std::string> partes;
-    std::string parte;
-    std::stringstream ss(linea);
-    while (std::getline(ss, parte, sep)) {
-        partes.push_back(parte);
-    }
-    return partes;
+Estacion est[3];             //plancha, freidora y bebidas
+std::vector<Orden> ordenes;  //todas las ordenes cargadas
+
+//devuelve la posicion de la orden en el vector, o -1 si no existe
+int buscarOrden(const std::string& id) {
+    for (size_t i = 0; i < ordenes.size(); i++)
+        if (ordenes[i].id == id) return i;
+    return -1;
 }
 
-//lee ordenes.txt y reparte cada comanda en la cola de su estacion
-int cargarOrdenes(Cocina& cocina, const std::string& ruta) {
-    std::ifstream archivo(ruta);
-    if (!archivo.is_open()) {
-        std::cout << "No se pudo abrir: " << ruta << "\n";
-        return 0;
-    }
-
-    int cargadas = 0;
+//lee ordenes.txt y manda cada comanda a la cola de su estacion
+void cargar() {
+    std::ifstream archivo("../datos/ejemplo/ordenes.txt");
+    if (!archivo) { std::cout << "No se pudo abrir ordenes.txt\n"; return; }
+    int previas = ordenes.size(), n = 0;
     std::string linea;
     while (std::getline(archivo, linea)) {
-        //quito el salto de linea de Windows si viene pegado
+        //quito el salto de Windows y salto el encabezado
         if (!linea.empty() && linea.back() == '\r') linea.pop_back();
-        //salto el encabezado (empieza con #) y las lineas vacias
         if (linea.empty() || linea[0] == '#') continue;
 
-        //columnas: id_orden|cliente|id_plato|cantidad|estacion
-        std::vector<std::string> c = separar(linea, '|');
-        if (c.size() < 5) {
-            std::cout << "Linea ignorada (faltan columnas): " << linea << "\n";
-            continue;
-        }
+        //id_orden|cliente|id_plato|cantidad|estacion
+        std::stringstream ss(linea);
+        std::string c[5];
+        int k = 0;
+        while (k < 5 && std::getline(ss, c[k], '|')) k++;
 
-        ColaEnlazada* cola = cocina.buscar(c[4]);
-        if (cola == nullptr) {
-            std::cout << "Estacion desconocida '" << c[4] << "' en: " << linea << "\n";
-            continue;
-        }
+        //busco a que estacion pertenece
+        int e = 0;
+        while (e < 3 && est[e].nombre != c[4]) e++;
+        if (k < 5 || e == 3) { std::cout << "Ignorada: " << linea << "\n"; continue; }
+
+        int i = buscarOrden(c[0]);
+        if (i >= 0 && i < previas) continue;  //ya se habia cargado antes
 
         try {
-            cola->enqueue(Comanda(c[0], c[4], c[2], std::stoi(c[3])));
-            cargadas++;
+            Comanda nueva(c[0], c[4], c[2], std::stoi(c[3]));
+            nueva.llegada = std::time(nullptr);  //guardo la hora de entrada
+            est[e].cola.enqueue(nueva);
         } catch (const std::exception&) {
-            std::cout << "Cantidad invalida en: " << linea << "\n";
+            std::cout << "Cantidad invalida: " << linea << "\n";
+            continue;
         }
+        //orden nueva empieza con 1 pendiente, si ya existe le sumo otra
+        if (i < 0) ordenes.push_back({c[0], c[1], 1});
+        else ordenes[i].pendientes++;
+        n++;
     }
-    return cargadas;
+    std::cout << n << " comandas cargadas\n";
 }
 
-//muestra el contenido de las tres colas
-void verColas(Cocina& cocina) {
-    std::cout << "\nPlancha (" << cocina.plancha.tamano() << "): ";
-    cocina.plancha.mostrar();
-    std::cout << "Freidora (" << cocina.freidora.tamano() << "): ";
-    cocina.freidora.mostrar();
-    std::cout << "Bebidas (" << cocina.bebidas.tamano() << "): ";
-    cocina.bebidas.mostrar();
+//agrega la comanda que salio y reescribe comandas_listas.txt
+void escribirListas(const Comanda& c) {
+    static std::string lineas;  //recuerda las lineas anteriores
+    char hora[6];
+    std::time_t ahora = std::time(nullptr);
+    std::strftime(hora, sizeof(hora), "%H:%M", std::localtime(&ahora));
+    lineas += c.idOrden + "|" + c.estacion + "|" + hora + "\n";
+
+    std::ofstream salida("../datos/comandas_listas.txt");
+    if (!salida) { std::cout << "No se pudo escribir el archivo\n"; return; }
+    salida << "# id_orden|estacion|hora_lista\n" << lineas;
 }
 
-//saca la siguiente comanda de la estacion elegida
-void tomarSiguiente(Cocina& cocina) {
+//saca la siguiente comanda de una estacion y revisa si la orden quedo completa
+void tomar() {
     std::cout << "Estacion (1 plancha, 2 freidora, 3 bebidas): ";
-    int op;
+    int op = 0;
     std::cin >> op;
+    if (op < 1 || op > 3) { std::cout << "Opcion invalida\n"; return; }
+    Estacion& e = est[op - 1];
+    if (e.cola.estaVacia()) { std::cout << "No hay comandas\n"; return; }
 
-    ColaEnlazada* cola = nullptr;
-    if (op == 1) cola = &cocina.plancha;
-    else if (op == 2) cola = &cocina.freidora;
-    else if (op == 3) cola = &cocina.bebidas;
+    Comanda c = e.cola.dequeue();
+    e.atendidas++;
+    e.segundos += std::time(nullptr) - c.llegada;
+    std::cout << "Lista: " << c.idOrden << " " << c.idPlato << " x" << c.cantidad << "\n";
 
-    if (cola == nullptr) {
-        std::cout << "Opcion invalida\n";
-        return;
-    }
+    escribirListas(c);  //cada comanda que sale se anota
 
-    try {
-        Comanda c = cola->dequeue();
-        std::cout << "Lista: " << c.idOrden << " | " << c.estacion
-                  << " | " << c.idPlato << " x" << c.cantidad << "\n";
-    } catch (const std::runtime_error& e) {
-        std::cout << "Esa estacion no tiene comandas: " << e.what() << "\n";
+    //resto un pendiente, si llega a 0 la orden esta completa
+    int i = buscarOrden(c.idOrden);
+    if (--ordenes[i].pendientes == 0) {
+        std::cout << "ORDEN COMPLETA: " << c.idOrden << "\n";
     }
 }
 
+//muestra el promedio por estacion y la comanda mas antigua en espera
+void reporte() {
+    Comanda vieja;
+    for (Estacion& e : est) {
+        std::cout << e.nombre << ": " << e.cola.tamano() << " en espera, promedio "
+                  << (e.atendidas ? e.segundos / e.atendidas : 0) << " s\n";
+        //la mas antigua de cada cola siempre esta al frente
+        Comanda f = e.cola.front();
+        if (!e.cola.estaVacia() && (vieja.idOrden.empty() || f.llegada < vieja.llegada))
+            vieja = f;
+    }
+    if (vieja.idOrden.empty()) std::cout << "Nada en espera\n";
+    else std::cout << "Mas antigua: " << vieja.idOrden << " (" << vieja.estacion << ")\n";
+}
+
+//pone nombre a las estaciones y muestra el menu hasta que se elija salir
 int main() {
-    Cocina cocina;
-    const std::string ruta = "../datos/ejemplo/ordenes.txt";
-    int opcion = 0;
-
+    est[0].nombre = "plancha";
+    est[1].nombre = "freidora";
+    est[2].nombre = "bebidas";
+    int op = 0;
     do {
-        std::cout << "\n=== COCINA ComandaViva ===\n"
-                  << "1. Cargar ordenes\n"
-                  << "2. Ver colas\n"
-                  << "3. Tomar siguiente comanda\n"
-                  << "4. Salir\n"
-                  << "Opcion: ";
-        if (!(std::cin >> opcion)) break;
-
-        if (opcion == 1) {
-            int n = cargarOrdenes(cocina, ruta);
-            std::cout << n << " comandas cargadas\n";
-        } else if (opcion == 2) {
-            verColas(cocina);
-        } else if (opcion == 3) {
-            tomarSiguiente(cocina);
-        } else if (opcion != 4) {
-            std::cout << "Opcion invalida\n";
-        }
-    } while (opcion != 4);
-
-    return 0;
+        std::cout << "\n1. Cargar  2. Ver colas  3. Tomar  4. Reporte  5. Salir: ";
+        if (!(std::cin >> op)) break;
+        if (op == 1) cargar();
+        else if (op == 2)
+            for (Estacion& e : est) { std::cout << e.nombre << ": "; e.cola.mostrar(); }
+        else if (op == 3) tomar();
+        else if (op == 4) reporte();
+    } while (op != 5);
 }
