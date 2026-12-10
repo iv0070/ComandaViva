@@ -1,4 +1,0 @@
-# id_orden|estacion|hora_lista
-O-001|plancha|15:42
-O-003|plancha|15:42
-O-001|bebidas|15:42
