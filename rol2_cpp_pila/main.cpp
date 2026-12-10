@@ -48,13 +48,12 @@ int dividir(const string& linea, char sep, string partes[], int max) {
     return n;
 }
 
-// Carga datos/ejemplo/menu.txt (id_plato|nombre|precio|estacion)
-void cargarMenu() {
-    ifstream probe("datos/ejemplo/menu.txt");
-    prefijo = probe ? "" : "../";
-    ifstream f(prefijo + "datos/ejemplo/menu.txt");
+// Lee un menu desde una ruta; devuelve true si cargo al menos un plato
+bool cargarDesde(const string& ruta) {
+    ifstream f(ruta);
+    if (!f) return false;
     string linea;
-    while (f && getline(f, linea) && totalPlatos < MAX_PLATOS) {
+    while (getline(f, linea) && totalPlatos < MAX_PLATOS) {
         if (linea.empty() || linea[0] == '#') continue;
         string p[4];
         if (dividir(linea, '|', p, 4) < 4) continue;
@@ -65,8 +64,21 @@ void cargarMenu() {
             // linea con precio invalido: se ignora
         }
     }
-    if (totalPlatos == 0) {
-        cout << "(No se encontro datos/ejemplo/menu.txt: se usa un menu de prueba)\n";
+    return totalPlatos > 0;
+}
+
+// Carga el menu real (datos/menu.txt) o, si no esta, el de ejemplo
+void cargarMenu() {
+    ifstream real("datos/menu.txt");
+    ifstream ejemplo("datos/ejemplo/menu.txt");
+    prefijo = (real.good() || ejemplo.good()) ? "" : "../";
+
+    if (cargarDesde(prefijo + "datos/menu.txt")) {
+        cout << "Menu cargado de datos/menu.txt\n";
+    } else if (cargarDesde(prefijo + "datos/ejemplo/menu.txt")) {
+        cout << "(No hay datos/menu.txt: se usa datos/ejemplo/menu.txt)\n";
+    } else {
+        cout << "(No se encontro ningun menu.txt: se usa un menu de prueba)\n";
         menu[0] = {"P-001", "Hamburguesa", "plancha", 45.0};
         menu[1] = {"P-002", "Papas fritas", "freidora", 25.0};
         menu[2] = {"P-003", "Refresco", "bebidas", 15.0};
@@ -74,13 +86,43 @@ void cargarMenu() {
     }
 }
 
+// Prepara datos/ordenes.txt: lo crea con encabezado si no existe y
+// continua la numeracion despues de la ultima orden guardada
+void iniciarOrdenes() {
+    string ruta = prefijo + "datos/ordenes.txt";
+    ifstream in(ruta);
+    bool existe = in.good();
+    int maxId = 0;
+    string linea;
+    while (existe && getline(in, linea)) {
+        if (linea.size() > 2 && linea[0] == 'O' && linea[1] == '-') {
+            try {
+                int id = stoi(linea.substr(2));
+                if (id > maxId) maxId = id;
+            } catch (...) {}
+        }
+    }
+    in.close();
+    if (!existe) {
+        ofstream out(ruta);
+        if (out) out << "# id_orden|cliente|id_plato|cantidad|estacion\n";
+        else cout << "Aviso: no se pudo crear " << ruta << "\n";
+    }
+    numOrden = maxId + 1;
+}
+
 int leerEntero(const string& mensaje) {
     cout << mensaje;
     string linea;
     if (!getline(cin, linea)) return -1;
-    try { return stoi(linea); } catch (...) { return -1; }
+    size_t i = 0, j = linea.size();
+    while (i < j && linea[i] == ' ') i++;
+    while (j > i && (linea[j - 1] == ' ' || linea[j - 1] == '\r')) j--;
+    string t = linea.substr(i, j - i);
+    if (t.empty() || t.size() > 9) return -1;
+    for (char c : t) if (c < '0' || c > '9') return -1;
+    return stoi(t);
 }
-
 double subtotal() {
     double s = 0;
     for (int i = 0; i < totalPlatos; i++) s += cantidades[i] * menu[i].precio;
@@ -141,12 +183,20 @@ void nuevaOrden() {
     descuento = 0;
     while (!pilaAcciones.estaVacia()) pilaAcciones.pop();
     while (!pilaRehacer.estaVacia()) pilaRehacer.pop();
-    cout << "Nombre del cliente: ";
-    getline(cin, cliente);
-    for (char& c : cliente) if (c == '|') c = ' ';
-    if (cliente.empty()) cliente = "Cliente";
+    while (true) {
+        cout << "Nombre del cliente: ";
+        if (!getline(cin, cliente)) { cliente = "Cliente"; return; }
+        for (char& c : cliente) if (c == '|' || c == '\r') c = ' ';
+        size_t ini = cliente.find_first_not_of(' ');
+        if (ini == string::npos) { cout << "Escribe un nombre.\n"; continue; }
+        cliente = cliente.substr(ini, cliente.find_last_not_of(' ') - ini + 1);
+        if (cliente.find_first_not_of("0123456789") == string::npos) {
+            cout << "El nombre no puede ser solo numeros.\n";
+            continue;
+        }
+        break;
+    }
 }
-
 void agregarProducto() {
     mostrarMenu();
     int n = leerEntero("Numero de plato: ");
@@ -171,7 +221,7 @@ void quitarProducto() {
 }
 
 void aplicarDescuento() {
-    int d = leerEntero("Descuento en % (0-100): ");
+    int d = leerEntero("solo el numero, 0-100:");
     if (d < 0 || d > 100) { cout << "Descuento invalido.\n"; return; }
     registrar("DESCUENTO|" + to_string(d) + "|" + to_string(descuento));
     cout << "Descuento aplicado.\n";
@@ -245,13 +295,9 @@ void cierreCaja() {
 
 int main() {
     cout << fixed << setprecision(2);
-    cargarMenu();
-
     // Crea datos/ordenes.txt con su encabezado (se reinicia en cada ejecucion)
-    ofstream salida(prefijo + "datos/ordenes.txt");
-    if (salida) salida << "# id_orden|cliente|id_plato|cantidad|estacion\n";
-    else cout << "Aviso: no se pudo crear datos/ordenes.txt\n";
-    salida.close();
+    cargarMenu();   
+    iniciarOrdenes();
 
     bandejas.push("Bandeja-1");
     bandejas.push("Bandeja-2");

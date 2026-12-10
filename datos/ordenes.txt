@@ -1,0 +1,4 @@
+# id_orden|cliente|id_plato|cantidad|estacion
+O-001|Soly Salgado|P-009|2|bebidas
+O-002|Ramon Flores|P-008|1|bebidas
+O-003|Ana Galicia|P-006|3|freidora
