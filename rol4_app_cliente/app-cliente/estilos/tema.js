@@ -29,7 +29,6 @@ export const fuentes = {
 };
 
 //el gato chef solo es el logo de la app
-export const LOGO = require('../assets/gato_logo.png');
-
+export const LOGO = require('../assets/gato_animado.gif');
 //los dos gatos chef juntos son para los combos de parejas
 export const GATO_PAREJA = require('../assets/gato_pareja.png');

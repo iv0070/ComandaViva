@@ -18,15 +18,13 @@ export default function MenuScreen({ irA, menu, setPlatoElegido, pedido }) {
 
   return (
     <View style={{ flex: 1 }}>
-      {/* encabezado: espacio del logo + nombre de la marca */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-        <Logo tamano={54} />
-        <View>
-          <Text style={{ fontFamily: fuentes.cursiva, fontSize: 30, color: colores.durazno }}>ComandaViva</Text>
-          <Text style={{ fontFamily: fuentes.elegante, fontSize: 15, color: colores.crema }}>
-            Pide desde la fila, recoge sin fila
-          </Text>
-        </View>
+           {/* encabezado: gato centrado y el nombre debajo */}
+      <View style={{ alignItems: 'center', marginBottom: 10 }}>
+        <Logo tamano={170} />
+        <Text style={{ fontFamily: fuentes.cursiva, fontSize: 36, color: colores.durazno }}>ComandaViva</Text>
+        <Text style={{ fontFamily: fuentes.elegante, fontSize: 28, color: colores.crema }}>
+          Pide desde la fila, recoge sin fila
+        </Text>
       </View>
 
       <Text style={{ fontFamily: fuentes.moderna, fontSize: 26, color: colores.crema, marginBottom: 12 }}>
@@ -62,7 +60,7 @@ export default function MenuScreen({ irA, menu, setPlatoElegido, pedido }) {
             }}
           >
             {/* aqui va la foto del plato (o la inicial si todavia no hay foto) */}
-            <ImagenPlato plato={plato} tamano={64} />
+            <ImagenPlato plato={plato} tamano={96} />
             <View style={{ flex: 1, marginLeft: 14 }}>
               <Text style={{ fontFamily: fuentes.moderna, fontSize: 17, color: colores.chocolate }}>
                 {plato.nombre}

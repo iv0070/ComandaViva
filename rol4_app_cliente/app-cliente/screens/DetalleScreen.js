@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { colores, fuentes } from '../estilos/tema';
 import BotonAtras from '../components/BotonAtras';
-import ImagenPlato from '../components/imagenesPlatos';
+//este es el componente que dibuja la foto del plato
+import ImagenPlato from '../components/ImagenPlato';
 
 //pantalla de detalle:muestra los datos del plato que se toco en el menu
 //tiene el boton atras:un boton para agregar al pedido y otro para ir a mi pedido

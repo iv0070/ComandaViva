@@ -9,6 +9,9 @@ P-005|Nuggets de pollo|60|freidora
 P-006|Alitas BBQ|90|freidora
 P-007|Horchata|25|bebidas
 P-008|Limonada|20|bebidas
-P-009|Cafe americano|30|bebidas`;
+P-009|Cafe americano|30|bebidas
+P-010|Pollo con tajadas|95|freidora
+P-011|Tajadas con carne molida|90|plancha
+P-012|Desayuno tipico|80|plancha`;
 
 export default menuTexto;

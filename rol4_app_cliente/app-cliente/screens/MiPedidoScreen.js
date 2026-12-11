@@ -1,7 +1,8 @@
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { colores, fuentes } from '../estilos/tema';
 import BotonAtras from '../components/BotonAtras';
-import ImagenPlato from '../components/imagenesPlatos';
+//este es el componente que dibuja la foto del plato
+import ImagenPlato from '../components/ImagenPlato';
 
 //pantalla de mi pedido:muestra los platos que el cliente eligio y el total
 //desde aqui se confirma el pedido y se va a la pantalla de estado
