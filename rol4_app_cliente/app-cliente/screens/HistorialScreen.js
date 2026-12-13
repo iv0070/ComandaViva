@@ -1,4 +1,6 @@
 import { View, Text, ScrollView } from 'react-native';
+//expo-image dibuja mejor los gif animados
+import { Image } from 'expo-image';
 import BotonAtras from '../components/BotonAtras';
 import BotonApp from '../components/BotonApp';
 import { colores, fuentes } from '../estilos/tema';
@@ -46,6 +48,13 @@ export default function HistorialScreen({ atras, historialPedidos, repetirPedido
             <BotonApp texto="Repetir pedido" onPress={() => repetirPedido(p.platos)} />
           </View>
         ))}
+
+        {/*el gatito chef animado, es un gif que esta en la carpeta assets */}
+        <Image
+          source={require('../assets/gatochef.gif')}
+          style={{ width: 300, height: 180, alignSelf: 'center', marginTop: 10, marginBottom: 20 }}
+          contentFit="contain"
+        />
       </ScrollView>
     </View>
   );

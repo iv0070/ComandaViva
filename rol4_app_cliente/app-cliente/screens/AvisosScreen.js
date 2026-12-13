@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { View, Text } from 'react-native';
+//expo-image dibuja mejor los gif animados
+import { Image } from 'expo-image';
 import BotonAtras from '../components/BotonAtras';
 import BotonApp from '../components/BotonApp';
 import { colores, fuentes } from '../estilos/tema';
@@ -83,6 +85,13 @@ export default function AvisosScreen({ atras, avisos, refrescar }) {
           Ultimo leido: {leido}
         </Text>
       </View>
+
+      {/*los gatitos panaderos animados, es un gif de la carpeta assets, va abajo para que no se vea vacio */}
+      <Image
+        source={require('../assets/gato_avisos.gif')}
+        style={{ width: 300, height: 200, alignSelf: 'center', marginTop: 16 }}
+        contentFit="contain"
+      />
     </View>
   );
 }

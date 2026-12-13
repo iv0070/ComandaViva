@@ -28,7 +28,8 @@ import EstadoScreen from './screens/EstadoScreen';
 import HistorialScreen from './screens/HistorialScreen';
 import AvisosScreen from './screens/AvisosScreen';
 import PruebasScreen from './screens/PruebasScreen';
-
+// pantalla del experimento big o, compara mi cola enlazada contra una cola de arreglo con shift
+import ExperimentoScreen from './screens/ExperimentoScreen';
 
 // DATOS DEL MENU
 //convierto el texto de menu.txt en una lista de platos (una sola vez)
@@ -157,8 +158,8 @@ export default function App() {
     return null;
   }
 
-  // egun el nombre de la pantalla escojo cual mostrar
   //los tres puntos {...props} le pasan todo el objeto props a la pantalla
+    //segun el nombre de la pantalla escojo cual mostrar
   let contenido;
   switch (pantalla) {
     case 'Detalle':
@@ -176,8 +177,12 @@ export default function App() {
     case 'Avisos':
       contenido = <AvisosScreen {...props} />;
       break;
-    case 'Pruebas':
+       case 'Pruebas':
       contenido = <PruebasScreen {...props} />;
+      break;
+    case 'Experimento':
+      //si el nombre de la pantalla es Experimento muestro la pantalla del experimento big o
+      contenido = <ExperimentoScreen {...props} />;
       break;
     default:
       //si no es ninguna de las de arriba muestro el menu

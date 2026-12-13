@@ -32,8 +32,8 @@ export default function MenuScreen({ irA, menu, setPlatoElegido, pedido }) {
       </Text>
 
       {/* botones chiquitos para ir a las otras pantallas */}
-      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
-        {['Historial', 'Avisos', 'Pruebas'].map((nombre) => (
+     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+        {['Historial', 'Avisos', 'Pruebas', 'Experimento'].map((nombre) => (
           <Pressable
             key={nombre}
             onPress={() => irA(nombre)}

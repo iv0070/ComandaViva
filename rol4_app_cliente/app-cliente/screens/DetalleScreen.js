@@ -1,5 +1,8 @@
 import { useState } from 'react';
+//Image sirve para mostrar el gif de los gatitos
 import { View, Text, Pressable } from 'react-native';
+//expo-image dibuja mejor los gif animados
+import { Image } from 'expo-image';
 import { colores, fuentes } from '../estilos/tema';
 import BotonAtras from '../components/BotonAtras';
 //este es el componente que dibuja la foto del plato
@@ -76,6 +79,7 @@ export default function DetalleScreen({ atras, irA, platoElegido, agregarAlPedid
         </Text>
 
         <Pressable
+
           onPress={agregar}
           style={{ backgroundColor: colores.vino, borderRadius: 30, padding: 16, alignItems: 'center' }}
         >
@@ -100,6 +104,12 @@ export default function DetalleScreen({ atras, irA, platoElegido, agregarAlPedid
         >
           <Text style={{ color: colores.chocolate, fontFamily: fuentes.moderna, fontSize: 16 }}>Ir a Mi pedido</Text>
         </Pressable>
+        {/* los gatitos chef animados, es un gif que esta en la carpeta assets */}
+        <Image
+          source={require('../assets/gatoschef2.gif')}
+          style={{ width: 160, height: 156, alignSelf: 'center', marginTop: 20 }}
+          contentFit="contain"
+        />
       </View>
     </View>
   );

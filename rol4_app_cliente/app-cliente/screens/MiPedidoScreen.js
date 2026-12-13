@@ -83,5 +83,6 @@ export default function MiPedidoScreen({ atras, pedido, quitarDelPedido, confirm
         </Pressable>
       </View>
     </View>
+    
   );
 }

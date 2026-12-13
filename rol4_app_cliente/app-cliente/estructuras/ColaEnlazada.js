@@ -1,75 +1,59 @@
-import Nodo from './Nodo';
+//cada nodo guarda un valor y apunta al siguiente nodo
+class Nodo {
+  constructor(valor) {
+    this.valor = valor;
+    this.siguiente = null;
+  }
+}
 
-//cola enlazada el primero que entra es el primero que sale (como la fila del banco)
+//cola hecha con nodos enlazados, el primero que entra es el primero que sale
 export default class ColaEnlazada {
-  // frente es el primero de la fila, final es el ultimo
-  #frente;
-  #final;
-  #tamano;
+  //frente es el primer nodo, final es el ultimo, cantidad cuantos hay (privados con #)
+  #frente = null;
+  #final = null;
+  #cantidad = 0;
 
-  //la cola empieza vacia
-  constructor() {
-    this.#frente = null;
-    this.#final = null;
-    this.#tamano = 0;
+  //agrego un nodo al final, es O(1) porque tengo el puntero final
+  enqueue(x) {
+    const nuevo = new Nodo(x);
+    if (this.estaVacia()) this.#frente = nuevo;
+    else this.#final.siguiente = nuevo;
+    this.#final = nuevo;
+    this.#cantidad++;
   }
 
-  // agrega un dato al final de la cola
-  enqueue(dato) {
-    const nuevo = new Nodo(dato);
-    if (this.estaVacia()) {
-      //si no habia nadie el nuevo es el frente y el final a la vez
-      this.#frente = nuevo;
-      this.#final = nuevo;
-    } else {
-      //si ya habia gente el ultimo apunta al nuevo y el nuevo queda de ultimo
-      this.#final.siguiente = nuevo;
-      this.#final = nuevo;
-    }
-    this.#tamano++;
-  }
-
-  //saca y devuelve el dato del frente lanza error si esta vacia
+  //saco el primer nodo, es O(1) porque solo muevo el frente al siguiente
   dequeue() {
-    if (this.estaVacia()) throw new Error('Cola vacia: no hay nada que sacar');
-    const nodo = this.#frente;
-    // el frente ahora es el que seguia
-    this.#frente = nodo.siguiente;
-    //si se vacio el final tampoco puede quedar apuntando a nada
+    if (this.estaVacia()) throw new Error('La cola esta vacia');
+    const valor = this.#frente.valor;
+    this.#frente = this.#frente.siguiente;
+    //si ya no quedan nodos, el final tambien queda en null
     if (this.#frente === null) this.#final = null;
-    nodo.siguiente = null;
-    this.#tamano--;
-    return nodo.dato;
+    this.#cantidad--;
+    return valor;
   }
 
-  // devuelve el dato del frente sin sacarlo, null si esta vacia
+  //devuelve el primero sin sacarlo, si esta vacia devuelve null
   front() {
-    return this.estaVacia() ? null : this.#frente.dato;
+    return this.estaVacia() ? null : this.#frente.valor;
   }
 
-  // dice si no hay nodos
+  //true si no hay nodos
   estaVacia() {
-    return this.#frente === null;
+    return this.#cantidad === 0;
   }
 
-  // cantidad de nodos
+  //cuantos nodos hay
   tamano() {
-    return this.#tamano;
+    return this.#cantidad;
   }
 
-  // devuelve un arreglo del frente al final
+  //recorro todos los nodos y devuelvo un arreglo con los valores (la pantalla de avisos lo usa con map)
   mostrar() {
-    const lista = [];
-    let actual = this.#frente;
-    while (actual !== null) {
-      lista.push(actual.dato);
-      actual = actual.siguiente;
+    const valores = [];
+    for (let actual = this.#frente; actual !== null; actual = actual.siguiente) {
+      valores.push(actual.valor);
     }
-    return lista;
-  }
-
-  //vacia la cola nodo por nodo
-  destruir() {
-    while (!this.estaVacia()) this.dequeue();
-  }
+    return valores;
+  }  
 }
