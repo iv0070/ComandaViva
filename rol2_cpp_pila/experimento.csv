@@ -1,0 +1,7 @@
+estructura,n,ns_por_push,ns_por_pop,us_pasada_completa
+PilaEstatica,1000,289.816,59.9457,349.761
+PilaEnlazada,1000,347.757,95.0344,442.791
+PilaEstatica,100000,292.258,63.5212,35577.9
+PilaEnlazada,100000,355.636,100.847,45648.3
+PilaEstatica,1000000,299.569,71.8295,371399
+PilaEnlazada,1000000,439.527,589.559,1.02909e+06
