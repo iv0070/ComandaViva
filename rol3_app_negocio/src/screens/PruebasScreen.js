@@ -1,5 +1,6 @@
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import ListaEnlazada from '../models/ListaEnlazada';
+import { colores } from '../styles/theme';
 
 function ejecutarPruebas() {
   const resultados = [];
@@ -42,13 +43,13 @@ function ejecutarPruebas() {
   resultados.push({ descripcion: 'Tres elementos → contarRecursivo()', esperado: 3, obtenido: varios.contarRecursivo() });
   resultados.push({ descripcion: 'Tres elementos → sumaRecursivaPrecios()', esperado: 30, obtenido: varios.sumaRecursivaPrecios() });
   resultados.push({ descripcion: 'Tres elementos → mostrarAlReves()', esperado: '["C","B","A"]', obtenido: nombres(varios.mostrarAlReves()) });
-  varios.eliminar('A'); // elimina la cabeza
+  varios.eliminar('A');
   resultados.push({ descripcion: 'Eliminar la cabeza → mostrar()', esperado: '["B","C"]', obtenido: nombres(varios.mostrar()) });
-  varios.eliminar('C'); // elimina la cola
-  varios.agregarAlFinal(plato('D')); // si la cola quedó mal, aquí se rompe
+  varios.eliminar('C');
+  varios.agregarAlFinal(plato('D'));
   resultados.push({ descripcion: 'Eliminar la cola y agregar al final → mostrar()', esperado: '["B","D"]', obtenido: nombres(varios.mostrar()) });
 
-  // --- Caso: "llena" (no aplica a una lista enlazada dinámica) ---
+  // --- Caso: "llena" ---
   resultados.push({
     descripcion: 'Lista "llena"',
     esperado: 'No aplica',
@@ -63,15 +64,15 @@ export default function PruebasScreen() {
   const resultados = ejecutarPruebas();
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.titulo}>Pruebas de casos límite</Text>
       {resultados.map((r, i) => {
         const pasa = r.noAplica || JSON.stringify(r.esperado) === JSON.stringify(r.obtenido);
         return (
           <View key={i} style={[styles.caja, pasa ? styles.ok : styles.fail]}>
             <Text style={styles.desc}>{r.descripcion}</Text>
-            <Text>Esperado: {String(r.esperado)}</Text>
-            <Text>Obtenido: {String(r.obtenido)}</Text>
+            <Text style={styles.linea}>Esperado: {String(r.esperado)}</Text>
+            <Text style={styles.linea}>Obtenido: {String(r.obtenido)}</Text>
           </View>
         );
       })}
@@ -80,10 +81,42 @@ export default function PruebasScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  titulo: { fontSize: 18, fontWeight: 'bold', marginBottom: 12 },
-  caja: { borderWidth: 1, borderRadius: 6, padding: 10, marginBottom: 8 },
-  ok: { borderColor: 'green', backgroundColor: '#eaffea' },
-  fail: { borderColor: 'red', backgroundColor: '#ffeaea' },
-  desc: { fontWeight: '600', marginBottom: 4 },
+  container: {
+    flex: 1,
+    backgroundColor: colores.fondo,
+  },
+  content: {
+    padding: 16,
+    paddingBottom: 32,
+  },
+  titulo: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: colores.textoClaro,
+    marginBottom: 14,
+  },
+  caja: {
+    borderWidth: 1.5,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 10,
+  },
+  ok: {
+    borderColor: colores.okBorde,
+    backgroundColor: colores.okFondo,
+  },
+  fail: {
+    borderColor: colores.errorBorde,
+    backgroundColor: colores.errorFondo,
+  },
+  desc: {
+    fontWeight: '700',
+    fontSize: 14,
+    color: colores.textoOscuro,
+    marginBottom: 4,
+  },
+  linea: {
+    fontSize: 13,
+    color: colores.textoOscuro,
+  },
 });
