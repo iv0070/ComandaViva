@@ -5,6 +5,7 @@
 #include <string>
 #include "PilaEstatica.h"
 #include "PilaEnlazada.h"
+#include <cstdlib>
 
 using namespace std;
 using reloj = chrono::steady_clock;
@@ -22,7 +23,7 @@ Medicion medir(P& pila, int n, int reps) {
     size_t guardia = 0;
     for (int r = 0; r < reps; r++) {
         auto t0 = reloj::now();
-        for (int i = 0; i < n; i++) pila.push("x");
+       for (int i = 0; i < n; i++) pila.push("O-" + to_string(i) + "|cliente|P-001|1|plancha");
         auto t1 = reloj::now();
         for (int i = 0; i < n; i++) guardia += pila.pop().size();
         auto t2 = reloj::now();
@@ -66,5 +67,7 @@ int main() {
         csv << "PilaEnlazada," << n << "," << b.nsPush << "," << b.nsPop << "," << b.usPasada << "\n";
     }
     cout << "\nDatos guardados en experimento.csv\n";
+    csv.close();
+    system("python graficar.py");
     return 0;
 }
