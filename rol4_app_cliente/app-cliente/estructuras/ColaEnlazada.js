@@ -1,10 +1,4 @@
-//cada nodo guarda un valor y apunta al siguiente nodo
-class Nodo {
-  constructor(valor) {
-    this.valor = valor;
-    this.siguiente = null;
-  }
-}
+import Nodo from './Nodo';
 
 //cola hecha con nodos enlazados, el primero que entra es el primero que sale
 export default class ColaEnlazada {
@@ -25,17 +19,17 @@ export default class ColaEnlazada {
   //saco el primer nodo, es O(1) porque solo muevo el frente al siguiente
   dequeue() {
     if (this.estaVacia()) throw new Error('La cola esta vacia');
-    const valor = this.#frente.valor;
+    const dato = this.#frente.dato;
     this.#frente = this.#frente.siguiente;
     //si ya no quedan nodos, el final tambien queda en null
     if (this.#frente === null) this.#final = null;
     this.#cantidad--;
-    return valor;
+    return dato;
   }
 
   //devuelve el primero sin sacarlo, si esta vacia devuelve null
   front() {
-    return this.estaVacia() ? null : this.#frente.valor;
+    return this.estaVacia() ? null : this.#frente.dato;
   }
 
   //true si no hay nodos
@@ -52,8 +46,15 @@ export default class ColaEnlazada {
   mostrar() {
     const valores = [];
     for (let actual = this.#frente; actual !== null; actual = actual.siguiente) {
-      valores.push(actual.valor);
+      valores.push(actual.dato);
     }
     return valores;
-  }  
+  }
+
+  //vacia toda la cola sacando nodo por nodo (es el destructor como en C++)
+  destruir() {
+    while (!this.estaVacia()) {
+      this.dequeue();
+    }
+  }
 }

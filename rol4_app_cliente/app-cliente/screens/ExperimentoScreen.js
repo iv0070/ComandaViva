@@ -8,9 +8,13 @@ import { correrExperimento } from '../experimento/medir';
 //el color del boton de experimento
 //los colores de mi app
 import { colores } from '../estilos/tema';
+//para el boton de atras
+import BotonApp from '../components/BotonApp';
+import BotonAtras from '../components/BotonAtras';
+
 
 //pantalla del experimento big o: compara dequeue de mi cola enlazada contra shift de un arreglo
-export default function ExperimentoScreen() {
+export default function ExperimentoScreen({ atras }) {
   //aqui guardo las filas de la tabla
   const [filas, setFilas] = useState([]);
   //true mientras esta midiendo
@@ -39,21 +43,17 @@ export default function ExperimentoScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 50 }}>
+      <BotonAtras atras={atras} />
       <Text style={{ fontSize: 24, fontWeight: 'bold', marginBottom: 6 }}>Experimento Big O</Text>
       <Text style={{ marginBottom: 14 }}>
         Tiempo para sacar 500 elementos del frente de la cola.
       </Text>
 
-      <Pressable
-        onPress={correr}
-        disabled={midiendo}
-             style={{ backgroundColor: '#d4a017', padding: 12, borderRadius: 8, marginBottom: 18 }}
-      >
-        <Text style={{ color: 'white', textAlign: 'center' }}>
-          {midiendo ? 'Midiendo...' : 'Correr experimento'}
-        </Text>
-      </Pressable>
-
+{/*mismo boton*/}
+<BotonApp
+  texto={midiendo ? 'Midiendo...' : 'Correr experimento'}
+  onPress={midiendo ? () => {} : correr}
+/>
       {/* una seccion por cada tamano de n */}
       {filas.map((f) => (
         <View key={f.n} style={{ marginBottom: 14 }}>

@@ -21,7 +21,7 @@ export default function MenuScreen({ irA, menu, setPlatoElegido, pedido }) {
            {/* encabezado: gato centrado y el nombre debajo */}
       <View style={{ alignItems: 'center', marginBottom: 10 }}>
         <Logo tamano={170} />
-        <Text style={{ fontFamily: fuentes.cursiva, fontSize: 36, color: colores.durazno }}>ComandaViva</Text>
+        <Text style={{ fontFamily: fuentes.cursiva, fontSize: 46, color: colores.durazno }}>ComandaViva</Text>
         <Text style={{ fontFamily: fuentes.elegante, fontSize: 28, color: colores.crema }}>
           Pide desde la fila, recoge sin fila
         </Text>
@@ -69,7 +69,7 @@ export default function MenuScreen({ irA, menu, setPlatoElegido, pedido }) {
                 style={{
                   alignSelf: 'flex-start',
                   backgroundColor: colores.terracota,
-                  borderRadius: 10,
+                  borderRadius: 18,
                   paddingHorizontal: 10,
                   paddingVertical: 2,
                   marginVertical: 4,

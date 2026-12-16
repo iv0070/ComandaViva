@@ -1,12 +1,12 @@
 import { View, Text, Image } from 'react-native';
 import imagenesPlatos from './imagenesPlatos';
 
-//muestra la foto del plato
+// muestra la foto del plato y si todavia no hay foto pone un cuadro con la inicial
 export default function ImagenPlato({ plato, tamano }) {
   // busco la foto con el id del plato
   const foto = imagenesPlatos[plato?.id];
 
-  //si ya hay foto la muestro
+  // si ya hay foto la muestro
   if (foto) {
     return (
       <Image
@@ -16,7 +16,7 @@ export default function ImagenPlato({ plato, tamano }) {
     );
   }
 
-  //NO HAY FOTO
+  // si no hay foto, cuadro color durazno con la primera letra del nombre
   return (
     <View
       style={{
